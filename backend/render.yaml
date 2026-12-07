@@ -3,7 +3,7 @@ services:
     name: formfactor-api
     runtime: node
     rootDir: backend
-    buildCommand: npm install
+    buildCommand: npm install && npm --prefix ../frontend install && npm --prefix ../frontend run build
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:

@@ -55,4 +55,22 @@ async function listParticipants(req, res) {
   res.json({ participants });
 }
 
-module.exports = { isObjectId, listHackathons, createHackathon, getHackathon, registerParticipant, listParticipants };
+async function getParticipantRegistration(req, res) {
+  if (!isObjectId(req.params.hackathonId)) return res.status(400).json({ error: "Invalid hackathon id." });
+  const participant = await Participant.findOne({
+    hackathonId: req.params.hackathonId,
+    accountId: req.auth.sub
+  }).lean();
+  if (!participant) return res.status(404).json({ error: "Not registered for this hackathon." });
+  res.json({ participant });
+}
+
+module.exports = {
+  isObjectId,
+  listHackathons,
+  createHackathon,
+  getHackathon,
+  registerParticipant,
+  listParticipants,
+  getParticipantRegistration
+};

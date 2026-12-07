@@ -1,0 +1,162 @@
+body {
+  height: auto;
+  min-height: 100vh;
+  display: block;
+  overflow: auto;
+}
+
+button:disabled {
+  cursor: wait;
+  opacity: .7;
+}
+
+.team-controls button,
+.result-actions button,
+.join-form button.primary-link {
+  padding: 10px 14px;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--white);
+  font: 600 13px var(--body);
+  cursor: pointer;
+}
+
+.join-form button.primary-link {
+  width: max-content;
+}
+
+.team-controls button:hover,
+.result-actions button:hover,
+.join-form button.primary-link:hover {
+  background: var(--blue);
+  border-color: var(--blue);
+}
+
+.event-row {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  font: inherit;
+}
+
+.event-row:last-child {
+  border-bottom: 0;
+}
+
+.event-row > span:first-child {
+  display: block;
+}
+
+.event-row > span:first-child > span {
+  display: block;
+}
+
+.formation-main {
+  padding-top: 30px;
+}
+
+.formation-header-title {
+  margin: 0 auto 0 0;
+  color: var(--muted);
+  font: 16px var(--display);
+}
+
+.formation-toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.formation-toolbar a {
+  color: var(--blue);
+  text-decoration: none;
+}
+
+.formation-overview {
+  padding: 26px;
+  border: 1px solid var(--line);
+  background: var(--white);
+}
+
+.formation-overview h1 {
+  margin: 10px 0;
+  font: clamp(36px, 5vw, 56px)/1 var(--display);
+  letter-spacing: -.05em;
+}
+
+.formation-overview > p:not(.kicker) {
+  color: var(--muted);
+}
+
+.formation-columns {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.formation-columns > .panel {
+  margin-top: 0;
+}
+
+.formation-roster {
+  max-height: 520px;
+  overflow: auto;
+}
+
+.team-controls {
+  display: flex;
+  align-items: end;
+  gap: 10px;
+}
+
+.team-controls label {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.team-controls input {
+  width: 90px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  background: white;
+  font: inherit;
+}
+
+.formation-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.not-found {
+  max-width: 700px;
+  margin: 10vh auto;
+  padding: 24px;
+}
+
+@media (max-width: 800px) {
+  .formation-header-title {
+    display: none;
+  }
+
+  .formation-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .team-controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .team-controls input {
+    width: 100%;
+  }
+}

@@ -3,15 +3,19 @@ require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const path = require("path");
+const fs = require("fs");
 
 const connectDatabase = require("./src/config/database");
 const apiRouter = require("./src/routes");
 
 const app = express();
 const port = Number(process.env.PORT) || 3000;
-const frontendPath = path.join(__dirname, "..", "frontend");
+const frontendPath = path.join(__dirname, "..", "frontend", "dist");
+const frontendEntry = path.join(frontendPath, "index.html");
 const allowedOrigins = new Set([
   process.env.CLIENT_ORIGIN,
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
   "https://hackathon-team-formation.vercel.app"
 ].filter(Boolean));
 
@@ -34,6 +38,13 @@ app.get("/api/health", (req, res) => {
 });
 
 app.use("/api", apiRouter);
+
+app.get("*", (req, res, next) => {
+  if (req.path.startsWith("/api") || !fs.existsSync(frontendEntry)) return next();
+  res.sendFile(frontendEntry, error => {
+    if (error) next(error);
+  });
+});
 
 app.use((error, req, res, next) => {
   if (error instanceof SyntaxError && error.status === 400 && error.body) {

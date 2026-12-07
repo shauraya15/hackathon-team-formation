@@ -22,7 +22,7 @@ Formfactor is a hackathon team-formation application that helps organizers creat
 
 | Component | Technology |
 |---|---|
-| Frontend | HTML, CSS, JavaScript |
+| Frontend | React, Vite, CSS |
 | Backend | Node.js, Express.js |
 | Database | MongoDB Atlas, Mongoose |
 | Authentication | Bearer Tokens, Role-Based Authorization |
@@ -35,10 +35,10 @@ Formfactor is a hackathon team-formation application that helps organizers creat
 hackathon-team-formation/
 ├── frontend/
 │   ├── index.html
-│   ├── pages/
-│   ├── js/
+│   ├── src/
 │   ├── styles/
-│   └── screenshots/
+│   ├── package.json
+│   └── vite.config.js
 ├── backend/
 │   ├── server.js
 │   ├── package.json
@@ -80,11 +80,14 @@ git clone <repository-url>
 cd hackathon-team-formation
 ```
 
-### 2. Install Backend Dependencies
+### 2. Install Dependencies
 
 ```powershell
 cd backend
 npm install
+cd ../frontend
+npm install
+cd ../backend
 ```
 
 ### 3. Configure Environment Variables
@@ -115,7 +118,15 @@ CLIENT_ORIGIN=http://localhost:3000
 
 **Important:** Never commit `backend/.env` or expose your MongoDB credentials and JWT secret.
 
-### 4. Start the Server
+### 4. Build the React frontend
+
+From the repository root:
+
+```powershell
+npm --prefix frontend run build
+```
+
+### 5. Start the Server
 
 ```powershell
 npm start
@@ -127,13 +138,35 @@ For development with automatic server restarts:
 npm run dev
 ```
 
-The application will be available at:
+The application and API will be available at:
 
 ```text
 http://localhost:3000/
 ```
 
-The Express backend serves the frontend files and API from the same origin.
+Express serves the built React application and API from the same origin.
+
+For frontend development with Vite, start the backend in one terminal and run
+`npm --prefix frontend run dev` from the repository root in another. Open
+`http://localhost:5173`; Vite proxies `/api` requests to the backend on port 3000.
+The backend still requires a reachable MongoDB instance and its environment
+variables.
+
+### Deploying the frontend and backend separately
+
+For a Vercel frontend and Render backend:
+
+1. Set the Vercel project root directory to `frontend`, with `npm run build` as
+   the build command and `dist` as the output directory.
+2. Add the Vercel environment variable
+   `VITE_API_BASE_URL=https://form-factor-api.onrender.com/api`.
+3. Redeploy the Vercel frontend after setting the variable. Vite embeds it at
+   build time.
+4. Ensure the backend allows your frontend origin in `backend/server.js`'s
+   `allowedOrigins` list, then redeploy the Render service if that list changes.
+
+The default API base is `/api`, which is appropriate when Express serves both
+the frontend and backend from one origin.
 
 ## Application Workflow
 
@@ -164,22 +197,19 @@ Some frontend interface state, including session and dashboard-related informati
 ## Architecture
 
 ```text
-                 Browser
+              React + Vite
                     |
                     v
-              Express Server
-               /          \
-              v            v
-       Frontend Files   REST API
-                            |
-                            v
-                       MongoDB Atlas
+                Express API
+                    |
+                    v
+               MongoDB Atlas
 ```
 
 ### MVC Responsibilities
 
 - **Models:** `backend/src/models.js` defines accounts, hackathons, participants, and team results.
-- **Views:** `frontend/` contains browser pages and presentation assets.
+- **Views:** `frontend/src/` contains the React application and `frontend/styles/` its presentation assets.
 - **Routes and Controllers:** `backend/src/routes.js` validates requests, applies authentication and authorization, reads and writes models, and returns API responses.
 - **Authentication:** `backend/src/auth.js` handles bearer-token authentication and role checks.
 - **Configuration:** `backend/src/config/database.js` connects to MongoDB Atlas.
@@ -200,6 +230,7 @@ All API endpoints use the `/api` prefix.
 | `POST` | `/api/hackathons` | Organizer |
 | `GET` | `/api/hackathons/:hackathonId` | Bearer token |
 | `POST` | `/api/hackathons/:hackathonId/participants` | Participant |
+| `GET` | `/api/hackathons/:hackathonId/participants/me` | Participant |
 | `GET` | `/api/hackathons/:hackathonId/participants` | Organizer |
 | `POST` | `/api/hackathons/:hackathonId/teams/generate` | Organizer |
 | `GET` | `/api/hackathons/:hackathonId/teams` | Bearer token |
@@ -319,7 +350,8 @@ The test suite checks:
 
 - API health status
 - Supported skill categories
-- Protected API routes without authentication
+- Protected API routes and participant-only registration lookup
+- CORS access for the local Vite development server
 
 The tests do not require a live MongoDB connection for the covered cases.
 
@@ -329,14 +361,15 @@ This repository includes `backend/render.yaml` as a deployment reference.
 
 1. In Render, create a **New Web Service** from this GitHub repository.
 2. Set the service root directory to `backend`.
-3. Use `npm install` as the build command and `npm start` as the start command.
+3. Use the build and start commands in `backend/render.yaml`; the build compiles the React app before Express starts.
 4. Configure the secret `MONGODB_URI` with the MongoDB Atlas connection string.
 5. Set `CLIENT_ORIGIN` to the deployed service URL.
 6. Confirm the deployed `/api/health` endpoint.
 7. Update the Postman environment `baseUrl` to
    `<deployed-service-url>/api` and run the collection again.
-8. Confirm the frontend loads from the deployed backend and displays API data.
+8. Confirm the React frontend loads from the deployed backend and displays API data.
 9. Keep this same GitHub repository containing both `frontend/` and `backend/`.
 
-The frontend is served by the Express backend and uses same-origin `/api`
-requests, so it does not need a separate frontend deployment for this project.
+The Render build installs and builds the React frontend, which is served by
+Express and uses same-origin `/api` requests. It does not need a separate
+frontend deployment.

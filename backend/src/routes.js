@@ -3,7 +3,8 @@ const { SKILLS } = require("./models");
 const { requireAuth, requireRole } = require("./auth");
 const { signup, login, currentAccount } = require("./controllers/authController");
 const {
-  listHackathons, createHackathon, getHackathon, registerParticipant, listParticipants
+  listHackathons, createHackathon, getHackathon, registerParticipant, listParticipants,
+  getParticipantRegistration
 } = require("./controllers/hackathonController");
 const { generateTeams, getTeams, analytics } = require("./controllers/teamController");
 
@@ -18,6 +19,7 @@ router.get("/auth/me", requireAuth, asyncRoute(currentAccount));
 router.get("/hackathons", asyncRoute(listHackathons));
 router.post("/hackathons", requireAuth, requireRole("organizer"), asyncRoute(createHackathon));
 router.get("/hackathons/:hackathonId", asyncRoute(getHackathon));
+router.get("/hackathons/:hackathonId/participants/me", requireAuth, requireRole("participant"), asyncRoute(getParticipantRegistration));
 router.post("/hackathons/:hackathonId/participants", requireAuth, requireRole("participant"), asyncRoute(registerParticipant));
 router.get("/hackathons/:hackathonId/participants", requireAuth, asyncRoute(listParticipants));
 router.post("/hackathons/:hackathonId/teams/generate", requireAuth, requireRole("organizer"), asyncRoute(generateTeams));
