@@ -1,6 +1,22 @@
 const { Participant, TeamResult, SKILLS } = require("../models");
 const { isObjectId } = require("./hackathonController");
 
+const MIN_TEAM_SIZE = 2;
+const MAX_TEAM_SIZE = 5;
+
+function pickBestTeam(teams, primarySkill, remainingIncludingCurrent) {
+  const underMinTeams = teams.filter(team => team.members.length < MIN_TEAM_SIZE);
+  const neededToReachMin = underMinTeams.reduce((sum, team) => sum + (MIN_TEAM_SIZE - team.members.length), 0);
+  const isUrgent = neededToReachMin >= remainingIncludingCurrent;
+  let candidates = (isUrgent ? underMinTeams : teams).filter(team => team.members.length < MAX_TEAM_SIZE);
+  if (candidates.length === 0) candidates = teams;
+  return candidates.reduce((best, current) => {
+    const currentCount = current.skillCounts[primarySkill];
+    const bestCount = best.skillCounts[primarySkill];
+    return currentCount < bestCount || (currentCount === bestCount && current.members.length < best.members.length) ? current : best;
+  });
+}
+
 async function generateTeams(req, res) {
   const teamCount = Number(req.body.teamCount);
   const participants = await Participant.find({ hackathonId: req.params.hackathonId }).lean();
@@ -11,15 +27,12 @@ async function generateTeams(req, res) {
   const teams = Array.from({ length: teamCount }, (_, index) => ({
     id: index + 1, members: [], skillCounts: Object.fromEntries(SKILLS.map(skill => [skill, 0]))
   }));
-  [...participants].sort((a, b) => a.skills.length - b.skills.length).forEach(participant => {
-    const team = teams.reduce((best, current) => {
-      const currentCount = current.skillCounts[participant.primarySkill];
-      const bestCount = best.skillCounts[participant.primarySkill];
-      return currentCount < bestCount || (currentCount === bestCount && current.members.length < best.members.length) ? current : best;
-    });
-    team.members.push(participant);
-    team.skillCounts[participant.primarySkill] += 1;
-  });
+  const sorted = [...participants].sort((a, b) => a.skills.length - b.skills.length);
+sorted.forEach((participant, index) => {
+  const team = pickBestTeam(teams, participant.primarySkill, sorted.length - index);
+  team.members.push(participant);
+  team.skillCounts[participant.primarySkill] += 1;
+});
   const result = await TeamResult.findOneAndUpdate(
     { hackathonId: req.params.hackathonId },
     { hackathonId: req.params.hackathonId, requestedTeams: teamCount, teams },
