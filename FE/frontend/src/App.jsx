@@ -356,6 +356,7 @@ function OrganizerDashboard() {
 function Stat({ label, value }) {
   return <div className="stat"><span className="stat-label">{label}</span><p className="stat-value">{value}</p></div>;
 }
+// Converted the CE1 participant dashboard from vanilla JavaScript to React using state and JSX.
 
 function ParticipantDashboard() {
   const account = useRole("participant");
